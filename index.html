@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Graduation, Clove! 🎓</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #f5c842;
+      --gold-light: #ffe98a;
+      --purple: #4a1d96;
+      --purple-deep: #1a0a3c;
+      --pink: #ff6b9d;
+      --white: #fffaf5;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Outfit', sans-serif;
+      background: var(--purple-deep);
+      color: var(--white);
+    }
+
+    /* ── Loading Screen ── */
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(ellipse at 50% 30%, #3d1578 0%, var(--purple-deep) 60%, #0d0520 100%);
+      transition: opacity 1s ease, visibility 1s ease;
+    }
+
+    #loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #confetti-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .loader-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+      padding: 2rem;
+      text-align: center;
+      animation: fadeUp 1s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .gif-frame {
+      position: relative;
+      width: min(320px, 80vw);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 4px solid var(--gold);
+      box-shadow:
+        0 0 0 6px rgba(245, 200, 66, 0.2),
+        0 0 60px rgba(245, 200, 66, 0.4),
+        0 20px 60px rgba(0, 0, 0, 0.5);
+      animation: pulseGlow 2.5s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 6px rgba(245,200,66,0.2), 0 0 40px rgba(245,200,66,0.3), 0 20px 60px rgba(0,0,0,0.5); }
+      50%       { box-shadow: 0 0 0 10px rgba(245,200,66,0.35), 0 0 80px rgba(245,200,66,0.6), 0 20px 60px rgba(0,0,0,0.5); }
+    }
+
+    .gif-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .loader-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 6vw, 3rem);
+      font-weight: 800;
+      line-height: 1.2;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold), #fff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+      animation: shimmer 3s ease-in-out infinite;
+    }
+
+    @keyframes shimmer {
+      0%, 100% { filter: brightness(1); }
+      50%       { filter: brightness(1.3); }
+    }
+
+    .loader-sub {
+      font-size: 1rem;
+      font-weight: 300;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(255, 250, 245, 0.6);
+    }
+
+    .loading-bar-wrap {
+      width: min(260px, 70vw);
+      height: 4px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 0.5rem;
+    }
+
+    .loading-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--pink), var(--gold-light));
+      border-radius: 99px;
+      animation: loadBar 3.5s ease forwards;
+    }
+
+    @keyframes loadBar {
+      0%   { width: 0%; }
+      60%  { width: 75%; }
+      100% { width: 100%; }
+    }
+
+    /* ── Main Page ── */
+    #main {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(ellipse at 50% 20%, #3d1578 0%, var(--purple-deep) 55%, #0d0520 100%);
+      opacity: 0;
+      transition: opacity 1.2s ease;
+      overflow-y: auto;
+      padding: 2rem 1.5rem;
+    }
+
+    #main.visible { opacity: 1; }
+
+    #main-confetti {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .main-content {
+      position: relative;
+      z-index: 2;
+      max-width: 680px;
+      text-align: center;
+      animation: fadeUp 1.2s 0.3s ease both;
+    }
+
+    .cap-icon {
+      font-size: 4rem;
+      display: block;
+      margin-bottom: 1rem;
+      animation: bounce 2s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0) rotate(-5deg); }
+      50%       { transform: translateY(-12px) rotate(5deg); }
+    }
+
+    .main-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 8vw, 4rem);
+      font-weight: 800;
+      line-height: 1.15;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold), #fff, var(--pink));
+      background-size: 300% 300%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: gradientShift 4s ease infinite;
+      margin-bottom: 1rem;
+    }
+
+    @keyframes gradientShift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .main-name {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(1.6rem, 5vw, 2.4rem);
+      color: var(--pink);
+      margin-bottom: 1.5rem;
+    }
+
+    .main-message {
+      font-size: clamp(1rem, 3vw, 1.2rem);
+      font-weight: 300;
+      line-height: 1.8;
+      color: rgba(255, 250, 245, 0.85);
+      margin-bottom: 2.5rem;
+    }
+
+    .stars {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      font-size: 1.5rem;
+      margin-bottom: 2rem;
+      animation: twinkle 1.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      from { opacity: 0.6; transform: scale(0.95); }
+      to   { opacity: 1;   transform: scale(1.05); }
+    }
+
+    .celebrate-btn {
+      display: inline-block;
+      text-decoration: none;
+      padding: 0.9rem 2.5rem;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--purple-deep);
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      border: none;
+      border-radius: 99px;
+      cursor: pointer;
+      box-shadow: 0 8px 30px rgba(245, 200, 66, 0.4);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .celebrate-btn:hover {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 14px 40px rgba(245, 200, 66, 0.55);
+    }
+
+    .celebrate-btn:active { transform: scale(0.97); }
+
+    .floating-hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .heart {
+      position: absolute;
+      font-size: 1.2rem;
+      opacity: 0;
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0%   { opacity: 0; transform: translateY(100vh) rotate(0deg); }
+      10%  { opacity: 0.7; }
+      90%  { opacity: 0.5; }
+      100% { opacity: 0; transform: translateY(-10vh) rotate(360deg); }
+    }
+
+    .music-btn {
+      position: fixed;
+      top: 1.25rem;
+      right: 1.25rem;
+      z-index: 1100;
+      width: 3rem;
+      height: 3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      color: var(--purple-deep);
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 6px 24px rgba(245, 200, 66, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .music-btn:hover {
+      transform: scale(1.08);
+      box-shadow: 0 10px 32px rgba(245, 200, 66, 0.6);
+    }
+
+    .music-btn:active { transform: scale(0.95); }
+
+    .music-btn.muted {
+      opacity: 0.65;
+      background: rgba(255, 250, 245, 0.15);
+      color: rgba(255, 250, 245, 0.7);
+      box-shadow: none;
+    }
+
+    .music-btn.playing {
+      animation: musicPulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes musicPulse {
+      0%, 100% { box-shadow: 0 6px 24px rgba(245, 200, 66, 0.45); }
+      50%       { box-shadow: 0 6px 36px rgba(245, 200, 66, 0.75); }
+    }
+  </style>
+</head>
+<body>
+
+  <audio id="bgMusic" loop preload="auto">
+    <source src="grad.mp3" type="audio/mpeg" />
+  </audio>
+
+  <button class="music-btn muted" id="musicBtn" type="button" aria -label="Toggle background music" title="Play music">
+    🔇
+  </button>
+
+  <!-- Loading Screen -->
+  <div id="loader">
+    <canvas id="confetti-canvas"></canvas>
+    <div class="loader-content">
+      <div class="gif-frame">
+        <img
+          src="clove.jpg"
+          alt="Graduation celebration"
+        />
+      </div>
+      <h1 class="loader-title">Happy Graduation Day<br />Clove!!!</h1>
+      <p class="loader-sub">Something special is loading…</p>
+      <div class="loading-bar-wrap">
+        <div class="loading-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Page -->
+  <div id="main">
+    <canvas id="main-confetti"></canvas>
+    <div class="floating-hearts" id="hearts"></div>
+    <div class="main-content">
+      <span class="cap-icon">🎓</span>
+      <h1 class="main-title">Congratulations,<br />Graduate!</h1>
+      <p class="main-name">Clove</p>
+      <div class="stars">✨ 🌟 ✨ 🌟 ✨</div>
+      <p class="main-message">
+        Today marks the beginning of something beautiful.<br />
+        All your hard work, late nights, and dreams have led you here.<br /><br />
+        Welcome to a whole new world — one you built with your own hands.<br />
+        Every chapter you closed in school opens a door to something greater.<br />
+        Good luck on the path ahead; may every step feel exciting and full of purpose.<br /><br />
+        You’ve earned this moment. Carry your courage, your kindness, and your light with you.<br />
+        The world is yours — go shine brighter than ever. I’m so proud of you. 💜
+      </p>
+      <a class="celebrate-btn" id="celebrateBtn" href="motivation.html" target="_blank" rel="noopener noreferrer">🎉 Celebrate Again!</a>
+    </div>
+  </div>
+
+  <script>
+    /* ── Confetti Engine ── */
+    function createConfetti(canvasId, opts = {}) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext('2d');
+      let animId;
+      const colors = opts.colors || ['#f5c842','#ff6b9d','#a78bfa','#34d399','#60a5fa','#fb923c','#fff'];
+      const pieces = [];
+
+      function resize() {
+        canvas.width  = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      function spawn(n = 1) {
+        for (let i = 0; i < n; i++) {
+          pieces.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height - canvas.height,
+            w: Math.random() * 10 + 6,
+            h: Math.random() * 6  + 4,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * 360,
+            rotSpd: (Math.random() - 0.5) * 8,
+            vx: (Math.random() - 0.5) * 3,
+            vy: Math.random() * 3 + 2,
+            opacity: Math.random() * 0.5 + 0.5,
+          });
+        }
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const p of pieces) {
+          ctx.save();
+          ctx.globalAlpha = p.opacity;
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.rotSpd;
+          if (p.y > canvas.height + 20) {
+            p.y = -20;
+            p.x = Math.random() * canvas.width;
+          }
+        }
+        animId = requestAnimationFrame(draw);
+      }
+
+      resize();
+      spawn(opts.count || 120);
+      draw();
+      window.addEventListener('resize', resize);
+
+      return {
+        burst(n = 80) { spawn(n); },
+        stop() { cancelAnimationFrame(animId); },
+      };
+    }
+
+    /* ── Floating Hearts ── */
+    function spawnHearts() {
+      const container = document.getElementById('hearts');
+      const emojis = ['💜','🎓','✨','🌟','💛','🎉'];
+      for (let i = 0; i < 18; i++) {
+        const el = document.createElement('span');
+        el.className = 'heart';
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        el.style.left = Math.random() * 100 + '%';
+        el.style.animationDuration = (Math.random() * 8 + 6) + 's';
+        el.style.animationDelay = (Math.random() * 8) + 's';
+        container.appendChild(el);
+      }
+    }
+
+    /* ── Background Music ── */
+    const bgMusic = document.getElementById('bgMusic');
+    const musicBtn = document.getElementById('musicBtn');
+    let musicPlaying = false;
+    let musicStarted = false;
+
+    bgMusic.volume = 0.45;
+
+    function updateMusicBtn() {
+      musicBtn.textContent = musicPlaying ? '🔊' : '🔇';
+      musicBtn.classList.toggle('muted', !musicPlaying);
+      musicBtn.classList.toggle('playing', musicPlaying);
+      musicBtn.title = musicPlaying ? 'Pause music' : 'Play music';
+      musicBtn.setAttribute('aria-label', musicPlaying ? 'Pause background music' : 'Play background music');
+    }
+
+    async function playMusic() {
+      try {
+        await bgMusic.play();
+        musicPlaying = true;
+        musicStarted = true;
+        updateMusicBtn();
+      } catch {
+        musicPlaying = false;
+        updateMusicBtn();
+      }
+    }
+
+    function pauseMusic() {
+      bgMusic.pause();
+      musicPlaying = false;
+      updateMusicBtn();
+    }
+
+    function toggleMusic() {
+      if (musicPlaying) pauseMusic();
+      else playMusic();
+    }
+
+    musicBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMusic();
+    });
+
+    document.body.addEventListener('click', () => {
+      if (!musicStarted) playMusic();
+    }, { once: true });
+
+    /* ── Init ── */
+    const loaderConfetti = createConfetti('confetti-canvas', { count: 150 });
+    let mainConfetti;
+
+    setTimeout(() => {
+      const loader = document.getElementById('loader');
+      const main   = document.getElementById('main');
+      loader.classList.add('hidden');
+      main.classList.add('visible');
+      mainConfetti = createConfetti('main-confetti', { count: 80 });
+      spawnHearts();
+    }, 3800);
+
+  </script>
+</body>
+</html>
